@@ -26,12 +26,6 @@ class Categories extends Migration
                 'unique'     => true,
             ],
 
-            'parent_id' => [
-                'type'     => 'INT',
-                'unsigned' => true,
-                'null'     => true,
-            ],
-
             'created_at' => [
                 'type' => 'DATETIME',
                 'null' => true,
@@ -45,12 +39,6 @@ class Categories extends Migration
 
         // PK
         $this->forge->addKey('id', true);
-
-        // Index
-        $this->forge->addKey('parent_id');
-
-        // FK (self reference)
-        $this->forge->addForeignKey('parent_id', 'categories', 'id', 'CASCADE', 'CASCADE');
 
         $this->forge->createTable('categories');
     }
