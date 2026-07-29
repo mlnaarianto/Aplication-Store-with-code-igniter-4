@@ -54,6 +54,7 @@
                 <thead class="bg-slate-100 text-slate-700 uppercase text-xs">
                     <tr>
                         <th class="px-6 py-4">User ID</th>
+                        <th class="px-6 py-4">Nama User</th> <!-- Tambahan -->
                         <th class="px-6 py-4">No KTP</th>
                         <th class="px-6 py-4">Foto KTP</th>
                         <th class="px-6 py-4">Selfie + KTP</th>
@@ -67,6 +68,7 @@
                         <?php foreach ($confirms as $confirm): ?>
                             <tr>
                                 <td class="px-6 py-4"><?= $confirm['user_id'] ?></td>
+                                <td class="px-6 py-4 font-medium text-slate-900"><?= esc($confirm['name']) ?></td> <!-- Tambahan -->
                                 <td class="px-6 py-4"><?= esc($confirm['no_ktp']) ?></td>
                                 <!-- FOTO KTP -->
                                 <td class="px-6 py-4">

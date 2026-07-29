@@ -75,20 +75,20 @@
 
             <a href="/admin/stores"
                 class="flex items-center justify-center gap-2 bg-purple-500 hover:bg-purple-600 text-white py-3 rounded-xl transition duration-300 shadow hover:shadow-lg">
-
                 🏪 Approval Toko
-
             </a>
 
-            <a href="/admin/pesanan"
+            <a href="/admin/parents"
                 class="flex items-center justify-center gap-2 bg-indigo-500 hover:bg-indigo-600 text-white py-3 rounded-xl transition duration-300 shadow hover:shadow-lg">
-                🛒 Kelola Pesanan
+                📁 Kategori Utama
             </a>
 
-            <a href="/admin/user"
+            <!-- 👇 BAGIAN KELOLA USER DIGANTI MENJADI KATEGORI (SUB-KATEGORI) 👇 -->
+            <a href="/admin/categories"
                 class="flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-xl transition duration-300 shadow hover:shadow-lg">
-                👤 Kelola User
+                📂 Kelola Sub-Kategori
             </a>
+            <!-- 👆 BAGIAN KELOLA USER DIGANTI MENJADI KATEGORI (SUB-KATEGORI) 👆 -->
 
         </div>
     </div>
@@ -114,7 +114,6 @@
     </div>
 
 </div>
-
 
 <script>
     function clock() {

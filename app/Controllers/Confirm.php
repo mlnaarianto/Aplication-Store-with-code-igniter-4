@@ -15,48 +15,48 @@ class Confirm extends BaseController
     protected $userModel;
 
     public function __construct()
-{
-    $this->confirmModel = new ConfirmModel();
-    $this->userModel    = new User(); // 👈 ini yang kurang
+    {
+        $this->confirmModel = new ConfirmModel();
+        $this->userModel    = new User(); // 👈 ini yang kurang
 
-    $this->pathKtp    = WRITEPATH . 'uploads/ktp/';
-    $this->pathSelfie = WRITEPATH . 'uploads/selfie/';
+        $this->pathKtp    = WRITEPATH . 'uploads/ktp/';
+        $this->pathSelfie = WRITEPATH . 'uploads/selfie/';
 
-    if (!is_dir($this->pathKtp)) {
-        mkdir($this->pathKtp, 0755, true);
+        if (!is_dir($this->pathKtp)) {
+            mkdir($this->pathKtp, 0755, true);
+        }
+
+        if (!is_dir($this->pathSelfie)) {
+            mkdir($this->pathSelfie, 0755, true);
+        }
     }
-
-    if (!is_dir($this->pathSelfie)) {
-        mkdir($this->pathSelfie, 0755, true);
-    }
-}
 
     /*
     ==========================
     INDEX
     ==========================
     */
-   public function index()
-{
-    $userId = session()->get('user_id');
-    $status = $this->request->getGet('status');
+    public function index()
+    {
+        $userId = session()->get('user_id');
+        $status = $this->request->getGet('status');
 
-    $builder = $this->confirmModel->where('user_id', $userId);
+        $builder = $this->confirmModel->where('user_id', $userId);
 
-    if ($status) {
-        $builder->where('status', $status);
+        if ($status) {
+            $builder->where('status', $status);
+        }
+
+        // ambil data user (sesuaikan model kamu)
+        $user = $this->userModel->find($userId);
+
+        $profileIncomplete = empty($user['alamat']) || empty($user['nomor_hp']);
+        return view('confirm/index', [
+            'confirms' => $builder->findAll(),
+            'status'   => $status,
+            'profileIncomplete' => $profileIncomplete
+        ]);
     }
-
-    // ambil data user (sesuaikan model kamu)
-    $user = $this->userModel->find($userId);
-
-$profileIncomplete = empty($user['alamat']) || empty($user['nomor_hp']);
-    return view('confirm/index', [
-        'confirms' => $builder->findAll(),
-        'status'   => $status,
-        'profileIncomplete' => $profileIncomplete
-    ]);
-}
 
     public function store()
     {

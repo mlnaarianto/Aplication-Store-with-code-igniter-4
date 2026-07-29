@@ -15,27 +15,30 @@ class CategoryModel extends Model
     protected $useSoftDeletes   = false;
 
     protected $allowedFields = [
+        'parent_id', // Menghubungkan ke ID di tabel parents
         'nama',
         'slug',
-        'parent_id',
     ];
 
     protected $useTimestamps = true;
     protected $createdField  = 'created_at';
     protected $updatedField  = 'updated_at';
 
-    // =========================
-    // 🔥 Ambil kategori utama
-    // =========================
-    public function getParentCategories()
+    /**
+     * Ambil sub-kategori beserta data kategori utamanya (parent) menggunakan join
+     */
+    public function getCategoriesWithParent()
     {
-        return $this->where('parent_id', null)->findAll();
+        return $this->select('categories.*, parents.nama as parent_name')
+                    ->join('parents', 'parents.id = categories.parent_id')
+                    ->orderBy('categories.created_at', 'DESC')
+                    ->findAll();
     }
 
-    // =========================
-    // 🔥 Ambil sub kategori
-    // =========================
-    public function getChildren($parentId)
+    /**
+     * Ambil sub-kategori berdasarkan parent_id tertentu
+     */
+    public function getByParent($parentId)
     {
         return $this->where('parent_id', $parentId)->findAll();
     }

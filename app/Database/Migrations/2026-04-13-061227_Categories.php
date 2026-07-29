@@ -11,8 +11,16 @@ class Categories extends Migration
         $this->forge->addField([
             'id' => [
                 'type'           => 'INT',
+                'constraint'     => 11,
                 'unsigned'       => true,
                 'auto_increment' => true,
+            ],
+            
+            // Kolom ini akan menyimpan ID dari Kategori Utama (Tabel parents)
+            'parent_id' => [
+                'type'       => 'INT',
+                'constraint' => 11,
+                'unsigned'   => true,
             ],
 
             'nama' => [
@@ -37,8 +45,12 @@ class Categories extends Migration
             ],
         ]);
 
-        // PK
+        // Primary Key
         $this->forge->addKey('id', true);
+
+        // Foreign Key
+        // Jika parent (kategori utama) dihapus, maka semua child (sub-kategori) di dalamnya juga akan terhapus (CASCADE)
+        $this->forge->addForeignKey('parent_id', 'parents', 'id', 'CASCADE', 'CASCADE');
 
         $this->forge->createTable('categories');
     }

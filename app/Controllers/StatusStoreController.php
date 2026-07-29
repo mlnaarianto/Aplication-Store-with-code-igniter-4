@@ -19,8 +19,11 @@ class StatusStoreController extends BaseController
      */
     public function index()
     {
+        // Tambahkan select dan join ke tabel users
         $stores = $this->storeModel
-            ->orderBy('created_at', 'ASC')
+            ->select('stores.*, users.name')
+            ->join('users', 'users.id = stores.user_id')
+            ->orderBy('stores.created_at', 'ASC') // Tambahkan prefix 'stores.' agar tidak ambigu
             ->findAll();
 
         return view('admin/StoreStatus/index', [

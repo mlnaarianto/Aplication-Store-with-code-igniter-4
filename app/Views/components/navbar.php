@@ -29,22 +29,52 @@
                         x-transition:leave="transition ease-in duration-75"
                         x-transition:leave-start="opacity-100 transform scale-100"
                         x-transition:leave-end="opacity-0 transform scale-95"
-                        class="absolute left-0 mt-2 w-screen max-w-4xl bg-white rounded-lg shadow-xl overflow-hidden z-50"
+                        class="absolute left-0 mt-2 w-screen max-w-5xl bg-white rounded-lg shadow-xl overflow-hidden z-50"
                         style="display: none;">
-                        <div class="p-4">
+                        <div class="p-6">
                             <div class="grid grid-cols-4 gap-6">
-                                <!-- Kolom Kategori 1 -->
-                                <div>
-                                    <h3 class="font-semibold text-gray-800 mb-3 text-sm">Elektronik</h3>
-                                    <ul class="space-y-2">
-                                        <li><a href="/category/electronics" class="text-sm text-gray-600 hover:text-green-600">Handphone & Tablet</a></li>
-                                        <li><a href="/category/electronics" class="text-sm text-gray-600 hover:text-green-600">Laptop & Aksesoris</a></li>
-                                        <li><a href="/category/electronics" class="text-sm text-gray-600 hover:text-green-600">Komputer & Aksesoris</a></li>
-                                        <li><a href="/category/electronics" class="text-sm text-gray-600 hover:text-green-600">TV, Audio & Video</a></li>
-                                        <li><a href="/category/electronics" class="text-sm text-gray-600 hover:text-green-600">Home Entertainment</a></li>
-                                    </ul>
-                                </div>
+                                <?php
+                                // Memanggil ParentModel dan CategoryModel langsung di layout untuk Mega Menu hierarki
+                                $parentModelNav = new \App\Models\ParentModel();
+                                $categoryModelNav = new \App\Models\CategoryModel();
 
+                                $navParents = $parentModelNav->orderBy('nama', 'ASC')->findAll();
+                                ?>
+
+                                <?php if (!empty($navParents)): ?>
+                                    <?php foreach ($navParents as $navParent): ?>
+                                        <div>
+                                            <!-- Kategori Utama (Parent) diubah menjadi span agar tidak bisa diklik -->
+                                            <span class="block font-bold text-gray-800 mb-2 text-sm border-b pb-1 select-none">
+                                                <?= esc($navParent['nama']) ?>
+                                            </span>
+
+                                            <!-- Ambil Sub-Kategori berdasarkan parent_id -->
+                                            <?php
+                                            $subCategories = $categoryModelNav->where('parent_id', $navParent['id'])->orderBy('nama', 'ASC')->findAll();
+                                            ?>
+
+                                            <?php if (!empty($subCategories)): ?>
+                                                <ul class="space-y-1.5 mt-2">
+                                                    <?php foreach ($subCategories as $subCat): ?>
+                                                        <li>
+                                                            <!-- Sub-kategori tetap bisa diklik karena ini halaman tujuan aslinya -->
+                                                            <a href="/category/<?= esc($subCat['slug']) ?>" class="text-xs text-gray-600 hover:text-green-600 transition block">
+                                                                - <?= esc($subCat['nama']) ?>
+                                                            </a>
+                                                        </li>
+                                                    <?php endforeach; ?>
+                                                </ul>
+                                            <?php else: ?>
+                                                <p class="text-xs text-gray-400 italic mt-1">Tidak ada sub-kategori</p>
+                                            <?php endif; ?>
+                                        </div>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <div class="col-span-4 text-sm text-gray-500 py-2">
+                                        Kategori belum tersedia.
+                                    </div>
+                                <?php endif; ?>
                             </div>
                         </div>
                     </div>
@@ -151,8 +181,6 @@
                                 </svg>
                                 Beranda
                             </a>
-
-
                         <?php endif; ?>
 
                         <a href="<?= base_url('account/setting') ?>"
@@ -236,18 +264,12 @@
                                 Chat User
                             </a>
 
-
-
                             <a href="/admin/status" class="block px-4 py-2 text-sm hover:bg-slate-100">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 inline mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                                 </svg>
                                 Kelola Pengguna
                             </a>
-
-
-
-
                         <?php endif; ?>
                         <div class="border-t">
                             <a href="/logout" class="block px-4 py-2 text-sm text-red-500 hover:bg-slate-100">

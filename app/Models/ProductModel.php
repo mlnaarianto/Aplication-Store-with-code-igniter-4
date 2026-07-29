@@ -20,6 +20,7 @@ class ProductModel extends Model
         'nama_produk',
         'slug',
         'deskripsi',
+        'gambar', // 🔥 Ditambahkan di sini
         'harga_min',
         'harga_max',
         'stok_total',
@@ -34,22 +35,12 @@ class ProductModel extends Model
     protected $createdField  = 'created_at';
     protected $updatedField  = 'updated_at';
 
-    // =========================
-    // 🔥 JOIN ke category & store
-    // =========================
     public function getProductsWithRelation()
     {
-        return $this->select('products.*, categories.nama as category_nama, stores.nama_toko')
+        return $this->select('products.*, categories.nama as category_nama, parents.nama as parent_nama, stores.nama_toko')
             ->join('categories', 'categories.id = products.category_id', 'left')
+            ->join('parents', 'parents.id = categories.parent_id', 'left')
             ->join('stores', 'stores.id = products.store_id', 'left')
             ->findAll();
-    }
-
-    // =========================
-    // 🔥 Filter by category
-    // =========================
-    public function getByCategory($categoryId)
-    {
-        return $this->where('category_id', $categoryId)->findAll();
     }
 }

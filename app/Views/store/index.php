@@ -25,11 +25,10 @@
         <?php if (!empty($store['banner'])): ?>
             <div class="mb-6 relative group">
                 <?php
-                // Generate cache buster yang unik
                 $bannerVersion = isset($store['updated_at'])
                     ? strtotime($store['updated_at'])
                     : time();
-                $bannerVersion .= '_' . uniqid(); // Tambahkan unique ID
+                $bannerVersion .= '_' . uniqid();
                 $bannerUrl = base_url('store/image/banner/' . $store['banner']) . '?v=' . $bannerVersion;
                 ?>
                 <img src="<?= $bannerUrl ?>"
@@ -104,18 +103,18 @@
                             <!-- STATUS BADGE -->
                             <div class="flex gap-2">
                                 <span class="px-3 py-1 text-xs rounded-full flex items-center gap-1
-            <?= $store['status'] == 'aktif'
-                ? 'bg-green-100 text-green-700 border border-green-200'
-                : ($store['status'] == 'ditolak'
-                    ? 'bg-red-100 text-red-700 border border-red-200'
-                    : 'bg-yellow-100 text-yellow-700 border border-yellow-200') ?>">
+                                    <?= $store['status'] == 'aktif'
+                                        ? 'bg-green-100 text-green-700 border border-green-200'
+                                        : ($store['status'] == 'ditolak'
+                                            ? 'bg-red-100 text-red-700 border border-red-200'
+                                            : 'bg-yellow-100 text-yellow-700 border border-yellow-200') ?>">
 
                                     <span class="w-1.5 h-1.5 rounded-full 
-                <?= $store['status'] == 'aktif'
-                    ? 'bg-green-500'
-                    : ($store['status'] == 'ditolak'
-                        ? 'bg-red-500'
-                        : 'bg-yellow-500') ?>">
+                                        <?= $store['status'] == 'aktif'
+                                            ? 'bg-green-500'
+                                            : ($store['status'] == 'ditolak'
+                                                ? 'bg-red-500'
+                                                : 'bg-yellow-500') ?>">
                                     </span>
 
                                     <?= ucfirst($store['status']) ?>
@@ -159,8 +158,8 @@
         <div class="bg-white rounded-2xl shadow p-6 mb-8">
 
             <?php
-            $role = session('role'); // ambil role user
-            $chatLabel = 'Chat Penjual'; // default untuk pembeli
+            $role = session('role');
+            $chatLabel = 'Chat Penjual';
 
             if ($role === 'penjual') {
                 $chatLabel = 'Kotak Masuk';
@@ -185,25 +184,19 @@
 
                 <!-- KANAN: BUTTON CHAT -->
                 <div class="flex-shrink-0">
-
                     <a href="<?= base_url('chat/' . $store['id']) ?>"
                         class="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl text-sm font-medium transition inline-flex items-center gap-2 shadow-md shadow-green-200">
-
-                        <!-- ICON CHAT -->
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.77 9.77 0 01-4-.8L3 20l1.2-3.2A7.96 7.96 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                         </svg>
-
                         <?= $chatLabel ?>
                     </a>
-
                 </div>
 
             </div>
 
         </div>
-
 
         <?php if ($store['status'] == 'aktif'): ?>
 
@@ -230,37 +223,59 @@
                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5">
 
                     <?php foreach ($products as $product): ?>
-                        <div class="bg-white rounded-2xl shadow hover:shadow-lg transition overflow-hidden group">
+                        <div class="bg-white rounded-2xl shadow hover:shadow-lg transition overflow-hidden group flex flex-col justify-between">
 
-                            <div class="relative">
-                                <img src="<?= !empty($product['gambar'])
-                                                ? base_url('product/image/' . $product['gambar']) . '?v=' . time()
-                                                : 'https://via.placeholder.com/300?text=No+Image' ?>"
-                                    class="w-full h-48 object-contain bg-white p-4"
-                                    alt="<?= esc($product['nama_produk']) ?>"
-                                    onerror="this.onerror=null; this.src='https://via.placeholder.com/300?text=Error';">
+                            <div>
+                                <div class="relative">
+                                    <!-- 🖼️ GAMBAR PRODUK -->
+                                    <img src="<?= !empty($product['gambar'])
+                                            ? base_url('product/image/' . $product['gambar']) . '?v=' . (isset($product['updated_at']) ? strtotime($product['updated_at']) : time())
+                                            : 'https://via.placeholder.com/300?text=No+Image' ?>"
+                                        class="w-full h-48 object-contain bg-white p-4"
+                                        alt="<?= esc($product['nama_produk']) ?>"
+                                        onerror="this.onerror=null; this.src='https://via.placeholder.com/300?text=Error';">
 
-                                <?php if ($product['stok_total'] <= 0): ?>
-                                    <span class="absolute top-2 right-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full">
-                                        Habis
-                                    </span>
-                                <?php endif; ?>
-                            </div>
-
-                            <div class="p-4">
-                                <h3 class="text-sm font-semibold line-clamp-2 group-hover:text-green-600 transition">
-                                    <?= esc($product['nama_produk']) ?>
-                                </h3>
-
-                                <div class="mt-2">
-                                    <p class="text-red-600 font-bold text-sm">
-                                        Rp <?= number_format($product['harga_min'], 0, ',', '.') ?>
-                                        - <?= number_format($product['harga_max'], 0, ',', '.') ?>
-                                    </p>
+                                    <?php if ($product['stok_total'] <= 0): ?>
+                                        <span class="absolute top-2 right-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full">
+                                            Habis
+                                        </span>
+                                    <?php endif; ?>
                                 </div>
 
-                                <div class="flex justify-between items-center mt-3 text-xs text-slate-500">
+                                <div class="p-4">
+                                    <!-- 🏷️ Badge Kategori (Parent > Sub-Kategori) -->
+                                    <div class="mb-1.5 flex flex-wrap gap-1 items-center text-[10px]">
+                                        <?php if (!empty($product['parent_nama'])): ?>
+                                            <span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-medium">
+                                                <?= esc($product['parent_nama']) ?>
+                                            </span>
+                                        <?php endif; ?>
 
+                                        <?php if (!empty($product['category_nama'])): ?>
+                                            <span class="text-slate-400">/</span>
+                                            <span class="bg-green-50 text-green-700 px-2 py-0.5 rounded font-medium">
+                                                <?= esc($product['category_nama']) ?>
+                                            </span>
+                                        <?php endif; ?>
+                                    </div>
+
+                                    <h3 class="text-sm font-semibold line-clamp-2 group-hover:text-green-600 transition">
+                                        <?= esc($product['nama_produk']) ?>
+                                    </h3>
+
+                                    <div class="mt-2">
+                                        <p class="text-red-600 font-bold text-sm">
+                                            Rp <?= number_format($product['harga_min'], 0, ',', '.') ?>
+                                            <?php if ($product['harga_min'] != $product['harga_max']): ?>
+                                                - <?= number_format($product['harga_max'], 0, ',', '.') ?>
+                                            <?php endif; ?>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 pt-0">
+                                <div class="flex justify-between items-center mt-3 pt-3 border-t text-xs text-slate-500">
                                     <span class="flex items-center gap-1">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
@@ -269,7 +284,6 @@
                                     </span>
 
                                     <div class="flex items-center gap-2">
-
                                         <!-- EDIT -->
                                         <a href="<?= base_url('product/edit/' . $product['id']) ?>"
                                             class="text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1">
@@ -301,6 +315,7 @@
                                     </div>
                                 </div>
                             </div>
+
                         </div>
                     <?php endforeach; ?>
 
@@ -320,7 +335,6 @@
 
         <?php else: ?>
 
-            <!-- Optional: kasih info kenapa gak muncul -->
             <div class="bg-yellow-50 border border-yellow-200 text-yellow-700 p-4 rounded-lg mb-6 text-sm">
                 Produk hanya bisa ditambahkan jika toko sudah <b>aktif</b>.
             </div>
@@ -334,36 +348,27 @@
 <!-- JavaScript untuk Refresh Gambar -->
 <script>
     function refreshImage(type, filename, oldVersion) {
-        // Tampilkan loading pada tombol
         const button = event.currentTarget;
         const originalHtml = button.innerHTML;
         button.innerHTML = '<svg class="w-5 h-5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>';
         button.disabled = true;
 
-        // Generate version baru
         const timestamp = new Date().getTime();
         const random = Math.random().toString(36).substring(7);
         const newVersion = timestamp + '_' + random;
 
-        // Dapatkan elemen gambar
         const imgId = type === 'logo' ? 'logoImage' : 'bannerImage';
         const imgElement = document.getElementById(imgId);
 
         if (imgElement) {
-            // Buat URL baru
             const baseUrl = '<?= base_url() ?>';
             const newUrl = `${baseUrl}store/image/${type}/${filename}?v=${newVersion}`;
 
-            // Preload gambar baru
             const newImg = new Image();
             newImg.onload = function() {
                 imgElement.src = newUrl;
-
-                // Kembalikan tombol ke normal
                 button.innerHTML = originalHtml;
                 button.disabled = false;
-
-                // Tampilkan notifikasi
                 showNotification('Gambar berhasil diperbarui!', 'success');
             };
 
@@ -378,23 +383,20 @@
     }
 
     function showNotification(message, type) {
-        // Buat elemen notifikasi
         const notification = document.createElement('div');
         notification.className = `fixed top-4 right-4 px-6 py-3 rounded-lg shadow-lg text-sm font-medium z-50 animate-fade-in ${
-        type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
-    }`;
+            type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
+        }`;
         notification.innerHTML = message;
 
         document.body.appendChild(notification);
 
-        // Hapus setelah 3 detik
         setTimeout(() => {
             notification.classList.add('animate-fade-out');
             setTimeout(() => notification.remove(), 500);
         }, 3000);
     }
 
-    // Tambahkan CSS untuk animasi
     const style = document.createElement('style');
     style.textContent = `
     @keyframes fadeIn {
@@ -418,7 +420,7 @@
     .animate-spin {
         animation: spin 1s linear infinite;
     }
-`;
+    `;
     document.head.appendChild(style);
 </script>
 

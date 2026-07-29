@@ -17,7 +17,7 @@ class ApproveConfirm extends BaseController
         $this->userModel    = new User();
     }
 
-    /*
+   /*
     ==========================
     LIST DATA
     ==========================
@@ -26,14 +26,18 @@ class ApproveConfirm extends BaseController
     {
         $status = $this->request->getGet('status');
 
-        $builder = $this->confirmModel;
+        // Lakukan join dengan tabel users untuk mengambil kolom 'name'
+        $builder = $this->confirmModel
+                        ->select('confirms.*, users.name')
+                        ->join('users', 'users.id = confirms.user_id');
 
         if ($status) {
-            $builder = $builder->where('status', $status);
+            $builder->where('confirms.status', $status);
         }
 
         return view('admin/confirm/index', [
-            'confirms' => $builder->orderBy('created_at', 'asc')->findAll(),
+            // Pastikan memanggil orderBy dengan prefix nama tabel (confirms.created_at)
+            'confirms' => $builder->orderBy('confirms.created_at', 'asc')->findAll(),
             'status'   => $status
         ]);
     }

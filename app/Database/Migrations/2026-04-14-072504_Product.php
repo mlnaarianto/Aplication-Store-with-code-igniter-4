@@ -42,6 +42,13 @@ class Product extends Migration
                 'null' => true,
             ],
 
+            // 🔥 Kolom Gambar Produk
+            'gambar' => [
+                'type' => 'VARCHAR',
+                'constraint' => 255,
+                'null' => true,
+            ],
+
             'harga_min' => [
                 'type' => 'DECIMAL',
                 'constraint' => '12,2',
@@ -95,14 +102,10 @@ class Product extends Migration
             ],
         ]);
 
-        // PRIMARY KEY
         $this->forge->addKey('id', true);
-
-        // INDEX (biar query lebih cepat)
         $this->forge->addKey('store_id');
         $this->forge->addKey('category_id');
 
-        // FOREIGN KEY
         $this->forge->addForeignKey('store_id', 'stores', 'id', 'CASCADE', 'CASCADE');
         $this->forge->addForeignKey('category_id', 'categories', 'id', 'SET NULL', 'CASCADE');
         

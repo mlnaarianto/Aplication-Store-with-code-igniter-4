@@ -5,7 +5,7 @@ namespace App\Controllers;
 use App\Controllers\BaseController;
 use App\Models\StoreModel;
 use CodeIgniter\Exceptions\PageNotFoundException;
-use App\Models\ProductModel; // tambahin di atas
+use App\Models\ProductModel;
 
 class Store extends BaseController
 {
@@ -47,8 +47,12 @@ class Store extends BaseController
         if ($store) {
             $productModel = new ProductModel();
 
+            // 🔥 JOIN data produk dengan categories & parents agar badge kategori muncul
             $products = $productModel
-                ->where('store_id', $store['id'])
+                ->select('products.*, categories.nama as category_nama, parents.nama as parent_nama')
+                ->join('categories', 'categories.id = products.category_id', 'left')
+                ->join('parents', 'parents.id = categories.parent_id', 'left')
+                ->where('products.store_id', $store['id'])
                 ->findAll();
         }
 
@@ -112,14 +116,14 @@ class Store extends BaseController
         }
 
         $this->storeModel->insert([
-            'user_id'   => $userId,
-            'nama_toko' => $this->request->getPost('nama_toko'),
-            'slug'      => url_title($this->request->getPost('nama_toko'), '-', true),
-            'deskripsi' => $this->request->getPost('deskripsi'),
-            'alamat'    => $this->request->getPost('alamat'),
-            'logo'      => $namaLogo,
-            'banner'    => $namaBanner,
-            'status'    => 'pending',
+            'user_id'    => $userId,
+            'nama_toko'  => $this->request->getPost('nama_toko'),
+            'slug'       => url_title($this->request->getPost('nama_toko'), '-', true),
+            'deskripsi'  => $this->request->getPost('deskripsi'),
+            'alamat'     => $this->request->getPost('alamat'),
+            'logo'       => $namaLogo,
+            'banner'     => $namaBanner,
+            'status'     => 'pending',
             'created_at' => date('Y-m-d H:i:s'),
             'updated_at' => date('Y-m-d H:i:s')
         ]);
@@ -184,56 +188,48 @@ class Store extends BaseController
         $bannerFile = $this->request->getFile('banner');
 
         /*
-    |--------------------------------------------------------------------------
-    | UPDATE LOGO
-    |--------------------------------------------------------------------------
-    */
+        |--------------------------------------------------------------------------
+        | UPDATE LOGO
+        |--------------------------------------------------------------------------
+        */
         if ($logoFile && $logoFile->isValid() && !$logoFile->hasMoved()) {
-
             $namaLogo = $logoFile->getRandomName();
 
             if ($logoFile->move($this->pathLogo, $namaLogo)) {
-
-                // hapus logo lama
                 if (!empty($store['logo'])) {
                     $oldLogoPath = $this->pathLogo . $store['logo'];
                     if (file_exists($oldLogoPath) && is_file($oldLogoPath)) {
                         unlink($oldLogoPath);
                     }
                 }
-
                 $dataUpdate['logo'] = $namaLogo;
             }
         }
 
         /*
-    |--------------------------------------------------------------------------
-    | UPDATE BANNER
-    |--------------------------------------------------------------------------
-    */
+        |--------------------------------------------------------------------------
+        | UPDATE BANNER
+        |--------------------------------------------------------------------------
+        */
         if ($bannerFile && $bannerFile->isValid() && !$bannerFile->hasMoved()) {
-
             $namaBanner = $bannerFile->getRandomName();
 
             if ($bannerFile->move($this->pathBanner, $namaBanner)) {
-
-                // hapus banner lama
                 if (!empty($store['banner'])) {
                     $oldBannerPath = $this->pathBanner . $store['banner'];
                     if (file_exists($oldBannerPath) && is_file($oldBannerPath)) {
                         unlink($oldBannerPath);
                     }
                 }
-
                 $dataUpdate['banner'] = $namaBanner;
             }
         }
 
         /*
-    |--------------------------------------------------------------------------
-    | UPDATE DATABASE
-    |--------------------------------------------------------------------------
-    */
+        |--------------------------------------------------------------------------
+        | UPDATE DATABASE
+        |--------------------------------------------------------------------------
+        */
         $this->storeModel->update($id, $dataUpdate);
 
         return redirect()->to('/store')->with('success', 'Toko berhasil diperbarui.');
@@ -246,10 +242,8 @@ class Store extends BaseController
     */
     public function image($type, $filename)
     {
-        // Sanitasi filename untuk keamanan
         $filename = basename($filename);
 
-        // Tentukan path berdasarkan type
         $basePath = match ($type) {
             'logo'   => $this->pathLogo,
             'banner' => $this->pathBanner,
@@ -258,15 +252,12 @@ class Store extends BaseController
 
         $path = $basePath . $filename;
 
-        // Cek apakah file exists
         if (!file_exists($path)) {
             throw PageNotFoundException::forPageNotFound();
         }
 
-        // Dapatkan mime type
         $mime = mime_content_type($path);
 
-        // Set header dengan cache (1 hari)
         return $this->response
             ->setHeader('Content-Type', $mime)
             ->setHeader('Cache-Control', 'public, max-age=86400')
@@ -278,12 +269,9 @@ class Store extends BaseController
     |--------------------------------------------------------------------------
     | REFRESH IMAGE (tanpa cache)
     |--------------------------------------------------------------------------
-    | Method ini khusus untuk memaksa refresh gambar dengan header no-cache
-    | Dipanggil dari tombol refresh di view
     */
     public function refreshImage($type, $filename)
     {
-        // Force refresh dengan mengirimkan header no-cache
         $filename = basename($filename);
 
         $basePath = match ($type) {
@@ -300,7 +288,6 @@ class Store extends BaseController
 
         $mime = mime_content_type($path);
 
-        // Header untuk mencegah cache
         return $this->response
             ->setHeader('Content-Type', $mime)
             ->setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
@@ -311,7 +298,7 @@ class Store extends BaseController
 
     /*
     |--------------------------------------------------------------------------
-    | DELETE STORE (jika diperlukan)
+    | DELETE STORE
     |--------------------------------------------------------------------------
     */
     public function delete($id)
@@ -323,7 +310,6 @@ class Store extends BaseController
             return redirect()->back()->with('error', 'Tidak diizinkan.');
         }
 
-        // Hapus file logo
         if (!empty($store['logo'])) {
             $logoPath = $this->pathLogo . $store['logo'];
             if (file_exists($logoPath) && is_file($logoPath)) {
@@ -331,7 +317,6 @@ class Store extends BaseController
             }
         }
 
-        // Hapus file banner
         if (!empty($store['banner'])) {
             $bannerPath = $this->pathBanner . $store['banner'];
             if (file_exists($bannerPath) && is_file($bannerPath)) {
@@ -339,7 +324,6 @@ class Store extends BaseController
             }
         }
 
-        // Hapus data toko
         $this->storeModel->delete($id);
 
         return redirect()->to('/store')->with('success', 'Toko berhasil dihapus.');

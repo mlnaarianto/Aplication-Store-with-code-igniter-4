@@ -23,4 +23,18 @@ class ConfirmModel extends Model
     protected $useTimestamps = true;
     protected $createdField  = 'created_at';
     protected $updatedField  = 'updated_at';
+
+    // Tambahkan method ini untuk mengambil data beserta nama user
+    public function getConfirmsWithUser($status = null)
+    {
+        $builder = $this->select('confirms.*, users.name')
+                        ->join('users', 'users.id = confirms.user_id');
+
+        // Jika ada filter status dari parameter GET
+        if ($status) {
+            $builder->where('confirms.status', $status);
+        }
+
+        return $builder->orderBy('confirms.created_at', 'DESC')->findAll();
+    }
 }

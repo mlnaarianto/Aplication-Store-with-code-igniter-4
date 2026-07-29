@@ -29,8 +29,6 @@ $routes->get('/auth/google/callback', 'Auth::googleCallback');
 $routes->get('avatar/(:segment)', 'Auth::serveAvatar/$1');
 
 
-
-
 // =====================================================
 // ================= USER AREA (WAJIB LOGIN) ===========
 // =====================================================
@@ -77,7 +75,11 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     });
 
     // ================= PRODUCT =================
+    // ================= PRODUCT =================
     $routes->group('product', function ($routes) {
+        // 🔥 TAMBAHKAN ROUTE INI AGAR GAMBAR PRODUK BISA DIRENDER
+        $routes->get('image/(:segment)', 'Products::image/$1');
+
         $routes->get('create', 'Products::create');
         $routes->post('store', 'Products::store');
         $routes->get('edit/(:num)', 'Products::edit/$1');
@@ -96,9 +98,6 @@ $routes->group('admin', ['filter' => 'admin'], function ($routes) {
     // 🔥 CHAT ADMIN
     $routes->get('chat', 'Chat::index');
     // $routes->get('chat/(:segment)', 'Chat::room/$1');
-
-
-
 
     // Dashboard
     $routes->get('dashboard', 'Dashboard::index');
@@ -119,11 +118,26 @@ $routes->group('admin', ['filter' => 'admin'], function ($routes) {
     $routes->post('status/nonaktifkan/(:num)', 'StatusAccount::nonaktifkan/$1');
     $routes->post('status/aktifkan/(:num)', 'StatusAccount::aktifkan/$1');
 
-
     // ================= STORE APPROVAL =================
     $routes->get('stores', 'StatusStoreController::index');
     $routes->get('stores/edit/(:num)', 'StatusStoreController::edit/$1');
     $routes->post('stores/update/(:num)', 'StatusStoreController::update/$1');
     $routes->get('stores/approve/(:num)', 'StatusStoreController::approve/$1');
     $routes->post('stores/reject/(:num)', 'StatusStoreController::reject/$1');
+
+    // ================= PARENTS (KATEGORI UTAMA) =================
+    $routes->get('parents', 'Parents::index');
+    $routes->get('parents/create', 'Parents::create');
+    $routes->post('parents/store', 'Parents::store');
+    $routes->get('parents/edit/(:num)', 'Parents::edit/$1');
+    $routes->post('parents/update/(:num)', 'Parents::update/$1');
+    $routes->post('parents/delete/(:num)', 'Parents::delete/$1');
+
+    // ================= CATEGORIES (KATEGORI SUB) =================
+    $routes->get('categories', 'Categories::index');
+    $routes->get('categories/create', 'Categories::create');
+    $routes->post('categories/store', 'Categories::store');
+    $routes->get('categories/edit/(:num)', 'Categories::edit/$1');
+    $routes->post('categories/update/(:num)', 'Categories::update/$1');
+    $routes->post('categories/delete/(:num)', 'Categories::delete/$1');
 });

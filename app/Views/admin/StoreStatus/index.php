@@ -23,6 +23,8 @@
             <thead class="bg-gray-100 text-gray-600 uppercase text-xs">
                 <tr>
                     <th class="px-4 py-3 text-left">Toko</th>
+                    <!-- TAMBAHAN: Kolom Pemilik -->
+                    <th class="px-4 py-3 text-left">Pemilik</th> 
                     <th class="px-4 py-3 text-left">Deskripsi</th>
                     <th class="px-4 py-3 text-left">Status</th>
                     <th class="px-4 py-3 text-left">Aksi</th>
@@ -65,6 +67,11 @@
                             </div>
                         </td>
 
+                        <!-- TAMBAHAN: Menampilkan Nama User dari join database -->
+                        <td class="px-4 py-3 text-gray-800 font-medium">
+                            <?= esc($store['name']) ?>
+                        </td>
+
                         <!-- Deskripsi -->
                         <td class="px-4 py-3 text-gray-600">
                             <?= substr(strip_tags($store['deskripsi']), 0, 80) ?>
@@ -105,7 +112,7 @@
 
                                     <?= csrf_field() ?>
 
-                                    <input type="hidden" name="rejection_reason" value="Tidak memenuhi syarat">
+                                    <input type="hidden" name="alasan" value="Tidak memenuhi syarat">
 
                                     <button type="submit"
                                         class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-xs">
@@ -127,7 +134,8 @@
 
                 <?php if (empty($stores)): ?>
                     <tr>
-                        <td colspan="4" class="text-center py-6 text-gray-500">
+                        <!-- TAMBAHAN: Ubah colspan dari 4 menjadi 5 karena ada penambahan kolom -->
+                        <td colspan="5" class="text-center py-6 text-gray-500">
                             Tidak ada data toko
                         </td>
                     </tr>
