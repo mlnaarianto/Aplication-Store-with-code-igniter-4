@@ -140,10 +140,20 @@
 
                 </div>
 
-                <!-- ACTION BUTTON -->
-                <div>
+                <!-- ACTION BUTTONS (EDIT TOKO & KELOLA PESANAN) -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <!-- Tombol Kelola Pesanan Masuk -->
+                    <a href="<?= base_url('store/orders') ?>"
+                        class="bg-purple-600 hover:bg-purple-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition inline-flex items-center gap-2 shadow-md shadow-purple-200">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                        </svg>
+                        Kelola Pesanan Masuk 📦
+                    </a>
+
+                    <!-- Tombol Edit Toko -->
                     <a href="<?= base_url('store/edit/' . $store['id']) ?>"
-                        class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition inline-flex items-center gap-2 shadow-md shadow-blue-200">
+                        class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition inline-flex items-center gap-2 shadow-md shadow-blue-200">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                         </svg>
@@ -182,16 +192,29 @@
                     </p>
                 </div>
 
-                <!-- KANAN: BUTTON CHAT -->
+                <!-- KANAN: BUTTON CHAT / KOTAK MASUK -->
                 <div class="flex-shrink-0">
-                    <a href="<?= base_url('chat/' . $store['id']) ?>"
-                        class="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl text-sm font-medium transition inline-flex items-center gap-2 shadow-md shadow-green-200">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.77 9.77 0 01-4-.8L3 20l1.2-3.2A7.96 7.96 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                        </svg>
-                        <?= $chatLabel ?>
-                    </a>
+                    <?php if (session('role') === 'penjual'): ?>
+                        <!-- Jika yang login penjual, arahkan ke daftar kotak masuk chat pelanggan -->
+                        <a href="<?= base_url('store/chats') ?>"
+                            class="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl text-sm font-medium transition inline-flex items-center gap-2 shadow-md shadow-green-200">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.77 9.77 0 01-4-.8L3 20l1.2-3.2A7.96 7.96 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                            </svg>
+                            Kotak Masuk
+                        </a>
+                    <?php else: ?>
+                        <!-- Jika pembeli, arahkan ke room chat toko yang benar -->
+                        <a href="<?= base_url('chat/store/' . $store['id']) ?>"
+                            class="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl text-sm font-medium transition inline-flex items-center gap-2 shadow-md shadow-green-200">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.77 9.77 0 01-4-.8L3 20l1.2-3.2A7.96 7.96 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                            </svg>
+                            Chat Penjual
+                        </a>
+                    <?php endif; ?>
                 </div>
 
             </div>
@@ -229,8 +252,8 @@
                                 <div class="relative">
                                     <!-- 🖼️ GAMBAR PRODUK -->
                                     <img src="<?= !empty($product['gambar'])
-                                            ? base_url('product/image/' . $product['gambar']) . '?v=' . (isset($product['updated_at']) ? strtotime($product['updated_at']) : time())
-                                            : 'https://via.placeholder.com/300?text=No+Image' ?>"
+                                                    ? base_url('product/image/' . $product['gambar']) . '?v=' . (isset($product['updated_at']) ? strtotime($product['updated_at']) : time())
+                                                    : 'https://via.placeholder.com/300?text=No+Image' ?>"
                                         class="w-full h-48 object-contain bg-white p-4"
                                         alt="<?= esc($product['nama_produk']) ?>"
                                         onerror="this.onerror=null; this.src='https://via.placeholder.com/300?text=Error';">
@@ -271,6 +294,22 @@
                                             <?php endif; ?>
                                         </p>
                                     </div>
+
+                                    <!-- 🛒 TOMBOL TAMBAH KE KERANJANG (UNTUK TESTING) -->
+                                    <?php if ($product['stok_total'] > 0): ?>
+                                        <form action="<?= base_url('cart/add') ?>" method="post" class="mt-3">
+                                            <?= csrf_field() ?>
+                                            <input type="hidden" name="product_id" value="<?= $product['id'] ?>">
+                                            <input type="hidden" name="quantity" value="1">
+
+                                            <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white text-xs font-medium py-2 rounded-lg transition flex items-center justify-center gap-1.5 shadow-sm">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                                </svg>
+                                                Tambah ke Keranjang
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
                                 </div>
                             </div>
 

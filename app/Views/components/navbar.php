@@ -104,12 +104,22 @@
         <div class="flex items-center gap-4">
             <!-- Ikon Keranjang (Hanya untuk non-admin) -->
             <?php if (session()->get('role') !== 'admin'): ?>
+                <?php
+                $cartCount = 0;
+                if (session()->get('logged_in')) {
+                    $cartModel = new \App\Models\CartModel();
+                    // Menghitung jumlah item keranjang berdasarkan user_id yang sedang login
+                    // Sesuaikan nama field foreign key tabel cart Anda (misal: 'user_id')
+                    $cartCount = $cartModel->where('user_id', session()->get('user_id'))->countAllResults();
+                }
+                ?>
                 <a href="/cart" class="text-slate-600 hover:text-green-600 text-xl relative">
                     🛒
-                    <span class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                    <span class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-bold">
+                        <?= $cartCount ?>
+                    </span>
                 </a>
             <?php endif; ?>
-
             <?php if (! session()->get('logged_in')): ?>
                 <!-- Tombol untuk membuka Modal Login -->
                 <button @click="loginOpen = true; loginError = '';"

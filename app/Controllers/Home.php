@@ -6,8 +6,11 @@ class Home extends BaseController
 {
     public function index()
     {
+        // Tangkap keyword dari parameter 'q' atau 'keyword'
+        $keyword = $this->request->getGet('keyword') ?? $this->request->getGet('q');
+
         $filters = [
-            'q'      => $this->request->getGet('q'),
+            'q'      => $keyword,
             'cat'    => $this->request->getGet('cat'),
             'min'    => $this->request->getGet('min'),
             'max'    => $this->request->getGet('max'),
@@ -18,11 +21,23 @@ class Home extends BaseController
             'rating' => $this->request->getGet('rating'),
         ];
 
+        // Contoh pemanggilan model untuk mengambil data produk berdasarkan keyword
+        $productModel = new \App\Models\ProductModel();
+        
+        if (!empty($keyword)) {
+            $productModel->like('nama_produk', $keyword)
+                         ->orLike('deskripsi', $keyword);
+        }
+
+        // Ambil data produk (pastikan disesuaikan dengan relasi toko atau database kamu)
+        $products = $productModel->findAll();
+
         return view('home/home', [
-            'isLogin' => session()->get('logged_in') ?? false,
-            'user'    => session()->get('user_name'),
-            'filters' => $filters,
-            'keyword' => $filters['q'], // Tambahkan keyword untuk digunakan di view
+            'isLogin'  => session()->get('logged_in') ?? false,
+            'user'     => session()->get('user_name'),
+            'filters'  => $filters,
+            'keyword'  => $keyword,
+            'products' => $products, // Kirim variabel products ke view
         ]);
     }
 }
